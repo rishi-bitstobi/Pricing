@@ -137,37 +137,54 @@ const refreshTables = () => {
     });
 };
 
-const handlePriceSave = (e) => {
+const handlePriceSave = async (e) => {
     const inputEl = document.getElementById('input-list-price');
     const custId = inputEl.dataset.customerId;
     const newPrice = parseFloat(inputEl.value);
     
     if (custId && !isNaN(newPrice) && newPrice >= 0) {
-        const customer = state.customers.find(c => c.id === custId);
-        if (customer) {
-            customer.listPrice = newPrice;
-            localStorage.setItem('pricingAppCustomers', JSON.stringify(state.customers));
+        try {
+            const response = await fetch(`/api/customers/${custId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ listPrice: newPrice })
+            });
             
-            processCustomerData();
-            refreshTables();
-            document.getElementById('global-revenue').innerHTML = formatCurrency(state.globalRevenue);
+            if (!response.ok) throw new Error('Failed to save');
             
-            // Update individual metrics
-            let discountDisplay = `${(customer.discountRate * 100).toFixed(0)}%`;
-            if(customer.discountRate === 0) discountDisplay = "None";
-            document.getElementById('val-discount').textContent = discountDisplay;
-            document.getElementById('val-effective-price').textContent = formatCurrency(customer.effectivePrice);
-            document.getElementById('val-revenue').textContent = formatCurrency(customer.projectedRevenue);
-            
-            // Provide visual feedback for save
+            const customer = state.customers.find(c => c.id === custId);
+            if (customer) {
+                customer.listPrice = newPrice;
+                processCustomerData();
+                refreshTables();
+                document.getElementById('global-revenue').innerHTML = formatCurrency(state.globalRevenue);
+                
+                // Update individual metrics
+                let discountDisplay = `${(customer.discountRate * 100).toFixed(0)}%`;
+                if(customer.discountRate === 0) discountDisplay = "None";
+                document.getElementById('val-discount').textContent = discountDisplay;
+                document.getElementById('val-effective-price').textContent = formatCurrency(customer.effectivePrice);
+                document.getElementById('val-revenue').textContent = formatCurrency(customer.projectedRevenue);
+                
+                // Provide visual feedback for save
+                const btn = document.getElementById('btn-save-price');
+                const originalText = btn.textContent;
+                btn.textContent = "Saved!";
+                btn.style.backgroundColor = "var(--success)";
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.backgroundColor = ""; // Reset to CSS default
+                }, 1000);
+            }
+        } catch (err) {
+            console.error('Save error:', err);
             const btn = document.getElementById('btn-save-price');
-            const originalText = btn.textContent;
-            btn.textContent = "Saved!";
-            btn.style.backgroundColor = "var(--success)";
+            btn.textContent = "Error!";
+            btn.style.backgroundColor = "#d32f2f";
             setTimeout(() => {
-                btn.textContent = originalText;
-                btn.style.backgroundColor = ""; // Reset to CSS default
-            }, 1000);
+                btn.textContent = "Save";
+                btn.style.backgroundColor = "";
+            }, 2000);
         }
     }
 };
@@ -246,13 +263,28 @@ const animateValue = (obj, start, end, duration) => {
 };
 
 // Bootstrap App
-window.addEventListener('DOMContentLoaded', () => {
-    const savedData = localStorage.getItem('pricingAppCustomers');
-    if (savedData) {
-        state.customers = JSON.parse(savedData);
-    } else {
+window.addEventListener('DOMContentLoaded', async () => {
+    try {
+        // Try to load from API
+        const response = await fetch('/api/customers');
+        if (response.ok) {
+            state.customers = await response.json();
+        } else {
+            throw new Error('API not available');
+        }
+        
+        // If no customers from API, initialize seed data
+        if (state.customers.length === 0) {
+            const initResponse = await fetch('/api/init-seed-data', { method: 'POST' });
+            if (initResponse.ok) {
+                const custResponse = await fetch('/api/customers');
+                state.customers = await custResponse.json();
+            }
+        }
+    } catch (err) {
+        // Fallback to generated data if API fails
+        console.warn('API unavailable, using generated data:', err);
         state.customers = generateDummyData();
-        localStorage.setItem('pricingAppCustomers', JSON.stringify(state.customers));
     }
     
     processCustomerData();
