@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>France Business Unit - Pricing Dashboard</title>
+    <!-- Use a modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>Energex</h2>
+            </div>
+            <p class="subtitle">France Business Unit</p>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="view-pricing">Pricing Engine</a>
+                <a href="#" class="nav-item" data-target="view-customers">Customers</a>
+                <a href="#" class="nav-item" data-target="view-analytics">Analytics</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h1>Pricing & Revenue Forecast</h1>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="Admin user" />
+                </div>
+            </header>
+
+            <div id="view-pricing" class="view-section active">
+                <div class="dashboard-grid">
+                
+                <!-- Left Panel: Customer Selector -->
+                <section class="card customer-selection">
+                    <h3>Select Customer</h3>
+                    <p class="text-muted">Choose a customer to analyze their revenue forecast.</p>
+                    <div class="select-wrapper">
+                        <select id="customer-select">
+                            <option value="" disabled selected>Loading customers...</option>
+                        </select>
+                    </div>
+
+                    <!-- Individual Customer Metrics -->
+                    <div id="customer-details" class="customer-details hidden">
+                        <div class="metric-row">
+                            <span class="metric-label">List Price (per unit)</span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-weight: 600; color: var(--text-muted);">$</span>
+                                <input type="number" id="input-list-price" class="price-input" step="0.01" min="0" />
+                                <button id="btn-save-price" class="btn-save">Save</button>
+                            </div>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Historic Vol (12mo)</span>
+                            <span class="metric-value" id="val-historic-vol">0 units</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Projected Vol (12mo)</span>
+                            <span class="metric-value highlight" id="val-projected-vol">0 units</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Tier Discount</span>
+                            <span class="metric-value badge" id="val-discount">0%</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Effective Price</span>
+                            <span class="metric-value price" id="val-effective-price">$0.00</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="metric-row total-row">
+                            <span class="metric-label">Projected Revenue</span>
+                            <span class="metric-value success" id="val-revenue">$0.00</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Panel: Global Revenue -->
+                <section class="card global-summary">
+                    <div class="summary-header">
+                        <h3>Global Portfolio Revenue</h3>
+                        <p class="text-muted">Forecast for all 10 key accounts</p>
+                    </div>
+                    <div class="total-revenue-display">
+                        <div class="revenue-amount" id="global-revenue">$0.00</div>
+                        <div class="revenue-subtitle">Based on tiered discount model</div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <h3>Customer Breakdown</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Volume</th>
+                                    <th>Discount</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customer-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                </div>
+            </div>
+
+            <!-- View: Customers -->
+            <div id="view-customers" class="view-section hidden">
+                <section class="card">
+                    <h3>Customer Directory</h3>
+                    <p class="text-muted">Explore the complete list of accounts</p>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Base List Price</th>
+                                </tr>
+                            </thead>
+                            <tbody id="directory-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- View: Analytics -->
+            <div id="view-analytics" class="view-section hidden">
+                <section class="card">
+                    <h3>Analytics Dashboard</h3>
+                    <p class="text-muted">High-level insights across the business unit</p>
+                    <div style="height: 300px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed var(--border);">
+                        <p class="text-muted">Interactive Charts Placeholder</p>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
